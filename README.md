@@ -121,15 +121,15 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-### 4. Optional: Enable Live AI Generation
+### 4. Optional: Enable Live AI Generation (Server-Side)
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root (or set server-side runtime secrets in your deployment host — never prefix LLM keys with `VITE_`):
 
 ```env
-# Google Gemini API Key
-VITE_GEMINI_API_KEY=your_gemini_api_key
+# Google Gemini API Key (server-side only)
+GEMINI_API_KEY=your_gemini_api_key
 
-# Or OpenAI API Key
+# Or OpenAI API Key (server-side only)
 OPENAI_API_KEY=your_openai_api_key
 ```
 
