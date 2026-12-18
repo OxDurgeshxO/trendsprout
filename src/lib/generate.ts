@@ -965,12 +965,26 @@ function findContentKey(niche: string): string | null {
 
 // ─── Live LLM Generator with Multi-Provider Support ───
 
+export interface ServerLlmKeys {
+  geminiKey?: string;
+  openaiKey?: string;
+}
+
+/**
+ * Resolve LLM credentials strictly from server-side environment variables.
+ * Never reads client-exposed VITE_* environment variables.
+ */
+export function resolveServerLlmKeys(): ServerLlmKeys {
+  if (typeof process === "undefined") {
+    return {};
+  }
+  const geminiKey = process.env?.GEMINI_API_KEY?.trim() || undefined;
+  const openaiKey = process.env?.OPENAI_API_KEY?.trim() || undefined;
+  return { geminiKey, openaiKey };
+}
+
 async function tryLiveLLM(data: GenerateRequest): Promise<ContentSet[] | null> {
-  const geminiKey =
-    (typeof process !== "undefined" && process.env?.GEMINI_API_KEY) ||
-    (import.meta.env["VITE_GEMINI_API_KEY"] as string | undefined);
-  const openaiKey =
-    typeof process !== "undefined" && process.env?.OPENAI_API_KEY;
+  const { geminiKey, openaiKey } = resolveServerLlmKeys();
 
   const prompt = `You are TrendSprout, an expert TikTok content strategist.
 Generate ${String(data.count ?? 2)} content set(s) for a creator in the "${data.niche}" niche.
@@ -1006,10 +1020,13 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
   if (geminiKey) {
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiKey,
+          },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
