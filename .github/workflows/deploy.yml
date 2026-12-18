@@ -45,24 +45,5 @@ jobs:
           path: dist/client
           retention-days: 7
 
-      # ── Vercel Deploy (uncomment & add VERCEL_TOKEN secret to use) ──
-      # - name: Deploy to Vercel
-      #   uses: amondnet/vercel-action@v25
-      #   with:
-      #     vercel-token: ${{ secrets.VERCEL_TOKEN }}
-      #     vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-      #     vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-      #     working-directory: ./
-      #     vercel-args: "--prod"
-
-      # ── Netlify Deploy (uncomment & add NETLIFY_AUTH_TOKEN secret to use) ──
-      # - name: Deploy to Netlify
-      #   uses: nwtgck/actions-netlify@v3.0
-      #   with:
-      #     publish-dir: dist/client
-      #     production-branch: main
-      #     github-token: ${{ secrets.GITHUB_TOKEN }}
-      #     deploy-message: "Deploy from GitHub Actions"
-      #   env:
-      #     NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      #     NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      # Deployment: Cloudflare Workers Builds deploys main automatically
+      # (npm run build, then npx wrangler deploy). This workflow only builds and tests.
