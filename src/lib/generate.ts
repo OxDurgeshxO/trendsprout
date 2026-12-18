@@ -1018,9 +1018,14 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
 
   // 1. Try Gemini
   if (geminiKey) {
+    // gemini-2.5-* returns 404 for keys that never used it, so default to Google's
+    // maintained alias for the current Flash model. GEMINI_MODEL overrides it.
+    const model =
+      (typeof process !== "undefined" && process.env?.GEMINI_MODEL?.trim()) ||
+      "gemini-flash-latest";
     try {
       const res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: "POST",
           headers: {
@@ -1029,13 +1034,11 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
           },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            // JSON mode, and no hidden "thinking" tokens eating the output budget
-            // (they truncated the JSON and silently forced the showcase fallback).
+            // JSON mode, with room for thinking tokens plus the JSON answer.
             generationConfig: {
               temperature: 0.7,
-              maxOutputTokens: 8192,
+              maxOutputTokens: 16384,
               responseMimeType: "application/json",
-              thinkingConfig: { thinkingBudget: 0 },
             },
           }),
         },
