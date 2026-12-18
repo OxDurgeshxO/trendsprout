@@ -1,6 +1,6 @@
 # 🌱 TrendSprout AI — TikTok Creator Studio
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-trendsprout.vercel.app-10b981?style=for-the-badge&logo=vercel)](https://trendsprout.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-trendsprout.vercel.app-10b981?style=for-the-badge&logo=vercel)](https://trendsprout.durgeshdsinha.workers.dev)
 [![React 19](https://img.shields.io/badge/React%2019-v19.2-61dafb?style=for-the-badge&logo=react)](https://react.dev)
 [![TanStack Start](https://img.shields.io/badge/TanStack%20Start-SSR%20Engine-ff4154?style=for-the-badge)](https://tanstack.com/start)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
@@ -12,7 +12,7 @@
 2. **High-Retention Captions** with targeted hook styles and psychological engagement tactics (save, comment, share triggers).
 3. **Tiered Hashtag Matrices** scientifically clustered into broad discovery, targeted mid-tier, and niche community tags.
 
-Live Production Deployment: **[https://trendsprout.vercel.app](https://trendsprout.vercel.app)**
+Live Production Deployment: **[https://trendsprout.durgeshdsinha.workers.dev](https://trendsprout.durgeshdsinha.workers.dev)**
 
 ---
 
