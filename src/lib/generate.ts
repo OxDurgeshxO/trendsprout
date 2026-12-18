@@ -1051,10 +1051,14 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
         if (match) {
           return JSON.parse(match[0]) as ContentSet[];
         }
-        console.warn("[generate] Gemini returned no JSON array; using fallback");
+        console.warn(
+          "[generate] Gemini returned no JSON array; using fallback",
+        );
       } else {
         // Status only: never log the key or the response body.
-        console.warn(`[generate] Gemini request failed with HTTP ${String(res.status)}; using fallback`);
+        console.warn(
+          `[generate] Gemini request failed with HTTP ${String(res.status)}; using fallback`,
+        );
       }
     } catch (err) {
       console.warn(
