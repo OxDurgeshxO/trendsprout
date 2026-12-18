@@ -1029,7 +1029,14 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
           },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+            // JSON mode, and no hidden "thinking" tokens eating the output budget
+            // (they truncated the JSON and silently forced the showcase fallback).
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 8192,
+              responseMimeType: "application/json",
+              thinkingConfig: { thinkingBudget: 0 },
+            },
           }),
         },
       );
@@ -1044,9 +1051,16 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
         if (match) {
           return JSON.parse(match[0]) as ContentSet[];
         }
+        console.warn("[generate] Gemini returned no JSON array; using fallback");
+      } else {
+        // Status only: never log the key or the response body.
+        console.warn(`[generate] Gemini request failed with HTTP ${String(res.status)}; using fallback`);
       }
-    } catch {
-      // Fall through to other providers or fallback
+    } catch (err) {
+      console.warn(
+        "[generate] Gemini call threw; using fallback:",
+        err instanceof Error ? err.name : "unknown",
+      );
     }
   }
 
