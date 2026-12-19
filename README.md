@@ -1,6 +1,6 @@
 # 🌱 TrendSprout AI — TikTok Creator Studio
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-trendsprout.vercel.app-10b981?style=for-the-badge&logo=vercel)](https://trendsprout.durgeshdsinha.workers.dev)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-trendsprout.durgeshdsinha.workers.dev-10b981?style=for-the-badge&logo=cloudflare)](https://trendsprout.durgeshdsinha.workers.dev)
 [![React 19](https://img.shields.io/badge/React%2019-v19.2-61dafb?style=for-the-badge&logo=react)](https://react.dev)
 [![TanStack Start](https://img.shields.io/badge/TanStack%20Start-SSR%20Engine-ff4154?style=for-the-badge)](https://tanstack.com/start)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
@@ -128,12 +128,22 @@ Create a `.env` file in the project root (or set server-side runtime secrets in 
 ```env
 # Google Gemini API Key (server-side only)
 GEMINI_API_KEY=your_gemini_api_key
+# Optional: Gemini model (default: gemini-flash-latest, Google's alias for the current Flash model)
+GEMINI_MODEL=gemini-flash-latest
 
 # Or OpenAI API Key (server-side only)
 OPENAI_API_KEY=your_openai_api_key
 ```
 
 _(If no API key is set, TrendSprout seamlessly utilizes its deterministic Showcase Engine with complete preset coverage)._
+
+On the live Cloudflare Worker, the key is a Worker secret. Run this from your home folder, not System32:
+
+```bash
+npx wrangler secret put GEMINI_API_KEY --name trendsprout
+```
+
+With a key set, the dashboard shows **Engine: ✨ Live Model**. Without one, it shows **Showcase Engine**.
 
 ### 5. Typecheck and Production Build
 
