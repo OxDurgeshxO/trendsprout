@@ -63,11 +63,11 @@ flowchart TD
 | Layer                  | Technology                             | Details                                                     |
 | :--------------------- | :------------------------------------- | :---------------------------------------------------------- |
 | **Frontend Framework** | **React 19** (`^19.2.4`)               | Modern React hooks, transitions, and concurrent rendering   |
-| **Full-Stack / SSR**   | **TanStack Start** (`^1.158.3`)        | SSR Server Functions (`createServerFn`) protecting API keys |
-| **Client Routing**     | **TanStack Router** (`^1.158.1`)       | Type-safe, file-based routing and navigation                |
+| **Full-Stack / SSR**   | **TanStack Start** (`~1.168.61`)       | SSR Server Functions (`createServerFn`) protecting API keys |
+| **Client Routing**     | **TanStack Router** (`^1.171.0`)       | Type-safe, file-based routing and navigation                |
 | **Styling & Design**   | **Tailwind CSS v4** (`^4.1.18`)        | Native CSS variables, glassmorphism, responsive grids       |
-| **Build Tooling**      | **Vite 7** (`^7.3.1`) & **TypeScript** | Lightning-fast HMR and strict type validation               |
-| **Deployment**         | **Vercel** / Node / Bun                | Edge SSR & static asset streaming                           |
+| **Build Tooling**      | **Vite 7** (`^7.3.8`) & **TypeScript** | Lightning-fast HMR and strict type validation               |
+| **Deployment**         | **Cloudflare Workers**                 | `@cloudflare/vite-plugin` SSR & static asset streaming      |
 
 ```
 trendsprout/
