@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 
 // ─── Type definitions (matching prompt strategy schemas) ───
 
@@ -1111,9 +1112,21 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
   return null;
 }
 
+// Per-visitor limit from the Workers `ratelimits` binding (wrangler.jsonc).
+async function enforceRateLimit() {
+  const { env } = await import("cloudflare:workers");
+  const limiter = (env as { GENERATE_LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> } })
+    .GENERATE_LIMIT;
+  if (!limiter) return;
+  const key = getRequestHeader("cf-connecting-ip") ?? "local";
+  if (!(await limiter.limit({ key })).success) {
+    throw new Error("Too many requests. Please wait a minute and try again.");
+  }
+}
+
 // ─── The server function — called by the dashboard frontend ───
 
-export const generateContent = createServerFn({ method: "GET" })
+export const generateContent = createServerFn({ method: "POST" })
   .validator((input: any) => {
     const data: GenerateRequest = (
       input && typeof input === "object" && "data" in input ? input.data : input
@@ -1125,6 +1138,13 @@ export const generateContent = createServerFn({ method: "GET" })
     ) {
       throw new Error("'niche' is required and must be a non-empty string");
     }
+    if (
+      data.niche.length > 100 ||
+      String(data.audience ?? "").length > 200 ||
+      String(data.tone ?? "").length > 40
+    ) {
+      throw new Error("Input is too long");
+    }
     return {
       niche: data.niche.trim(),
       audience: data.audience?.trim() || "",
@@ -1133,6 +1153,8 @@ export const generateContent = createServerFn({ method: "GET" })
     };
   })
   .handler(async ({ data }) => {
+    await enforceRateLimit();
+
     // 1. Attempt live LLM if credentials are provided in environment
     const liveResults = await tryLiveLLM(data);
     if (liveResults && liveResults.length > 0) {
