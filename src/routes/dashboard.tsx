@@ -150,7 +150,7 @@ function Dashboard() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-bold text-white shadow-md shadow-emerald-500/20">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white shadow-md shadow-emerald-500/20">
                 S
               </span>
               <span className="text-base font-bold tracking-tight text-gray-900">
@@ -173,7 +173,7 @@ function Dashboard() {
             >
               Log out
             </button>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-xs font-bold text-white shadow-sm ring-2 ring-emerald-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-700 to-emerald-800 text-xs font-bold text-white shadow-sm ring-2 ring-emerald-500/20">
               {initials}
             </div>
           </div>
@@ -189,7 +189,7 @@ function Dashboard() {
               AI Content Studio
             </div>
             <h1 className="mt-3 text-2xl font-extrabold text-gray-900 sm:text-3xl">
-              Generate viral TikTok content
+              Generate TikTok content ideas
             </h1>
             <p className="mt-1 text-sm text-gray-500">
               Enter your niche to generate coordinated sets: retention hooks,
@@ -225,7 +225,7 @@ function Dashboard() {
                   htmlFor="niche"
                   className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-700"
                 >
-                  Your niche <span className="text-red-400">*</span>
+                  Your niche <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="niche"
@@ -278,9 +278,14 @@ function Dashboard() {
               </div>
             </div>
 
+            <p className="text-xs text-gray-500">
+              Your niche, audience and tone are sent to Google Gemini. Please
+              leave out personal details.
+            </p>
+
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-1 border-t border-gray-100">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-gray-400 mr-1">
+                <span className="text-xs font-medium text-gray-500 mr-1">
                   Presets:
                 </span>
                 {["Fashion", "Fitness", "Gaming", "Travel", "Food", "Tech"].map(
@@ -306,7 +311,7 @@ function Dashboard() {
               <button
                 type="submit"
                 disabled={loading || !niche.trim()}
-                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-7 py-3 font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 active:scale-95 sm:w-auto"
+                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-7 py-3 font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 active:scale-95 sm:w-auto"
               >
                 {loading ? (
                   <>
@@ -425,13 +430,13 @@ function Dashboard() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleExportAllMarkdown}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline"
+                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline"
                 >
                   Download Markdown (.md)
                 </button>
                 <button
                   onClick={() => handleGenerate()}
-                  className="rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-600"
+                  className="rounded-lg bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800"
                 >
                   Regenerate ideas
                 </button>
@@ -488,7 +493,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
       <div className="border-b border-gray-100 bg-gradient-to-r from-slate-50 to-emerald-50/30 px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-bold text-white shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white shadow-sm">
               #{set.content_set_id}
             </span>
             <h3 className="text-lg font-bold text-gray-900">{c.title}</h3>
@@ -538,7 +543,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
             onClick={() => copyText(set.caption.caption, setCopiedCaption)}
             className={`mt-4 w-full rounded-xl border px-3 py-2 text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5 ${
               copiedCaption
-                ? "border-emerald-400 bg-emerald-500 text-white"
+                ? "border-emerald-400 bg-emerald-700 text-white"
                 : "border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700"
             }`}
           >
@@ -595,7 +600,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
               {c.acts.length > 2 && (
                 <button
                   onClick={() => setExpanded(!expanded)}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 mt-1"
+                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 mt-1"
                 >
                   {expanded ? "Show less" : `+${c.acts.length - 2} more scenes`}
                 </button>
@@ -635,7 +640,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
                   </p>
                   <p className="text-xs font-extrabold text-emerald-900">
                     {score}
-                    <span className="text-[9px] text-emerald-600">/10</span>
+                    <span className="text-[9px] text-emerald-700">/10</span>
                   </p>
                 </div>
               ))}
@@ -679,7 +684,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
                 ] as const
               ).map(([label, tags, styles]) => (
                 <div key={label}>
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">
                     {label}
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -712,7 +717,7 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
             }
             className={`mt-4 w-full rounded-xl border px-3 py-2 text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5 ${
               copiedHashtags
-                ? "border-emerald-400 bg-emerald-500 text-white"
+                ? "border-emerald-400 bg-emerald-700 text-white"
                 : "border-gray-200 bg-white text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700"
             }`}
           >

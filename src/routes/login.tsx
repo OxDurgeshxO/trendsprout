@@ -17,7 +17,7 @@ function LoginPage() {
     <div className="flex min-h-dvh flex-col bg-slate-50">
       <nav className="flex items-center justify-between px-6 py-4 sm:px-10">
         <Link to="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-lg font-bold text-white shadow-md shadow-emerald-500/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-lg font-bold text-white shadow-md shadow-emerald-500/20">
             S
           </span>
           <span className="text-lg font-bold tracking-tight text-gray-900">
@@ -37,12 +37,12 @@ function LoginPage() {
           <button
             type="button"
             onClick={handleDemoLogin}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-600 active:scale-[0.98]"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-800 active:scale-[0.98]"
           >
             <span>🚀</span> Launch Demo Workspace
           </button>
           <p className="mt-2 text-center text-xs text-emerald-700 font-medium">
-            This is a demo, so there are no accounts or passwords. Your work stays in this browser.
+            This is a demo, so there are no accounts or passwords. Results are saved in this browser. What you type is sent to Google Gemini to generate them.
           </p>
         </div>
       </div>

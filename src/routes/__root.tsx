@@ -17,7 +17,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Generate high-engagement TikTok captions, video concepts, and optimized hashtag sets tailored to your niche. Never face creative block again.",
+          "Type a niche and get a matching TikTok video concept, caption and hashtag set. A free portfolio demo that uses Google Gemini.",
       },
       { name: "robots", content: "index, follow" },
       { name: "theme-color", content: "#6366f1" },
@@ -32,7 +32,7 @@ export const Route = createRootRoute({
       {
         property: "og:description",
         content:
-          "Generate high-engagement TikTok captions, video concepts, and optimized hashtag sets tailored to your niche.",
+          "Type a niche and get a matching TikTok video concept, caption and hashtag set. A free portfolio demo that uses Google Gemini.",
       },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,7 +43,7 @@ export const Route = createRootRoute({
       {
         name: "twitter:description",
         content:
-          "Generate high-engagement TikTok captions, video concepts, and optimized hashtag sets tailored to your niche.",
+          "Type a niche and get a matching TikTok video concept, caption and hashtag set. A free portfolio demo that uses Google Gemini.",
       },
     ],
     links: [
@@ -56,7 +56,7 @@ export const Route = createRootRoute({
     <div className="flex min-h-dvh items-center justify-center">
       <div className="text-center">
         <h1 className="text-4xl font-bold">404</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">Page not found</p>
+        <p className="mt-2 text-gray-600">Page not found</p>
         <a
           href="/"
           className="mt-4 inline-block text-indigo-600 hover:underline"
@@ -84,10 +84,6 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body className="relative">
-        {/* BETA AUDIT PREVIEW BADGE */}
-        <div style={{ position: 'fixed', bottom: '16px', right: '16px', zIndex: 99999, background: 'rgba(99, 102, 241, 0.95)', color: '#ffffff', padding: '6px 14px', borderRadius: '9999px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.05em', boxShadow: '0 4px 14px rgba(0,0,0,0.3)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)' }}>
-          🏷️ BETA AUDIT PREVIEW
-        </div>
         {children}
         <Scripts />
       </body>
