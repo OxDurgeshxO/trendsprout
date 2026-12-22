@@ -49,7 +49,11 @@ describe("TrendSprout Gemini API Key Security", () => {
       join(REPO_ROOT, "src/lib/generate.ts"),
       "utf8",
     );
-    expect(generateSource).toContain("createServerFn");
+    const serverFnSource = readFileSync(
+      join(REPO_ROOT, "src/lib/generate-content.ts"),
+      "utf8",
+    );
+    expect(serverFnSource).toContain("createServerFn");
     expect(generateSource).not.toMatch(/import\.meta\.env/);
     expect(generateSource).toContain("process.env?.GEMINI_API_KEY");
   });

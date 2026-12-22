@@ -145,6 +145,8 @@ npx wrangler secret put GEMINI_API_KEY --name trendsprout
 
 With a key set, the dashboard shows **Engine: ✨ Live Model**. Without one, it shows **Showcase Engine**.
 
+Live requests are limited to 10 a minute and 10 a day per visitor, and 100 a day for the whole site (`src/lib/daily-limit.ts`). Past a daily limit, or if the AI takes longer than 10 seconds, visitors get labelled example content. To switch live AI off without a deploy, delete the `GEMINI_API_KEY` secret from the Worker.
+
 ### 5. Typecheck and Production Build
 
 ```bash

@@ -1,10 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useCallback } from "react";
-import {
-  generateContent,
-  type ContentSet,
-  type GenerateRequest,
-} from "~/lib/generate";
+import type { ContentSet, GenerateRequest } from "~/lib/generate";
+import { generateContent } from "~/lib/generate-content";
+import { isContentSet } from "~/lib/content-set";
 import { getSession, clearSession, createDemoSession } from "~/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
@@ -13,6 +11,7 @@ export const Route = createFileRoute("/dashboard")({
 
 const SAVED_RESULTS_KEY = "trendsprout_saved_results";
 const SAVED_NICHE_KEY = "trendsprout_saved_niche";
+const SAVED_PROVIDER_KEY = "trendsprout_saved_provider";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -34,9 +33,14 @@ function Dashboard() {
 
       const savedResults = localStorage.getItem(SAVED_RESULTS_KEY);
       if (savedResults) {
-        const parsed = JSON.parse(savedResults) as ContentSet[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        const parsed: unknown = JSON.parse(savedResults);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every(isContentSet)
+        ) {
           setResults(parsed);
+          setProviderTag(localStorage.getItem(SAVED_PROVIDER_KEY));
         }
       }
     } catch {
@@ -88,6 +92,10 @@ function Dashboard() {
             SAVED_RESULTS_KEY,
             JSON.stringify(response.data),
           );
+          localStorage.setItem(
+            SAVED_PROVIDER_KEY,
+            response.provider ?? "showcase-engine",
+          );
         } catch {
           // Ignore write failures
         }
@@ -110,6 +118,7 @@ function Dashboard() {
     setProviderTag(null);
     try {
       localStorage.removeItem(SAVED_RESULTS_KEY);
+      localStorage.removeItem(SAVED_PROVIDER_KEY);
     } catch {
       // Ignore
     }
@@ -414,6 +423,13 @@ function Dashboard() {
                 </span>
               )}
             </div>
+
+            {providerTag === "showcase-engine" && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Live AI is unavailable right now, so these are prewritten
+                examples. Try again later for ideas made for you.
+              </p>
+            )}
 
             {results.map((set) => (
               <ContentSetCard

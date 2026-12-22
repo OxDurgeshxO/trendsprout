@@ -1,5 +1,6 @@
-import { createServerFn } from "@tanstack/react-start";
+// Server-only: pages call this through ./generate-content and import only types.
 import { getRequestHeader } from "@tanstack/react-start/server";
+import { isContentSet } from "./content-set";
 
 // ─── Type definitions (matching prompt strategy schemas) ───
 
@@ -910,58 +911,15 @@ function generateDynamicNicheSets(req: GenerateRequest): ContentSet[] {
   ];
 }
 
-// ─── Map niche to content library key ───
+// ─── Example content, used when live AI is unavailable ───
 
-function findContentKey(niche: string): string | null {
-  const lc = niche.toLowerCase();
-  if (
-    lc.includes("fashion") ||
-    lc.includes("style") ||
-    lc.includes("clothes") ||
-    lc.includes("beauty")
-  )
-    return "fashion";
-  if (
-    lc.includes("fit") ||
-    lc.includes("workout") ||
-    lc.includes("gym") ||
-    lc.includes("health") ||
-    lc.includes("posture")
-  )
-    return "fitness";
-  if (
-    lc.includes("game") ||
-    lc.includes("gaming") ||
-    lc.includes("valorant") ||
-    lc.includes("fortnite") ||
-    lc.includes("cod")
-  )
-    return "gaming";
-  if (
-    lc.includes("travel") ||
-    lc.includes("trip") ||
-    lc.includes("vacation") ||
-    lc.includes("flight") ||
-    lc.includes("europe")
-  )
-    return "travel";
-  if (
-    lc.includes("food") ||
-    lc.includes("recipe") ||
-    lc.includes("cook") ||
-    lc.includes("dinner") ||
-    lc.includes("chef")
-  )
-    return "food";
-  if (
-    lc.includes("tech") ||
-    lc.includes("ai") ||
-    lc.includes("software") ||
-    lc.includes("coding") ||
-    lc.includes("computer")
-  )
-    return "tech";
-  return null;
+function exampleSets(req: GenerateRequest): ContentSet[] {
+  const custom = generateDynamicNicheSets(req);
+  const key = req.niche.toLowerCase();
+  // Only an exact preset name gets preset content, so topics never mismatch.
+  if (!Object.hasOwn(contentLibraries, key)) return custom;
+  const preset = contentLibraries[key](req);
+  return [...preset, ...custom.slice(preset.length)];
 }
 
 // ─── Live LLM Generator with Multi-Provider Support ───
@@ -982,6 +940,17 @@ export function resolveServerLlmKeys(): ServerLlmKeys {
   const geminiKey = process.env?.GEMINI_API_KEY?.trim() || undefined;
   const openaiKey = process.env?.OPENAI_API_KEY?.trim() || undefined;
   return { geminiKey, openaiKey };
+}
+
+const AI_TIMEOUT_MS = 10_000;
+
+/** Reads the sets out of a model answer, dropping any the dashboard cannot show. */
+function parseSets(text: string): ContentSet[] {
+  const match = /\[[\s\S]*\]/.exec(text);
+  const parsed: unknown = match ? JSON.parse(match[0]) : [];
+  return (Array.isArray(parsed) ? parsed : [])
+    .filter(isContentSet)
+    .map((set, i) => ({ ...set, content_set_id: i + 1 }));
 }
 
 async function tryLiveLLM(data: GenerateRequest): Promise<ContentSet[] | null> {
@@ -1029,6 +998,7 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(AI_TIMEOUT_MS),
           headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": geminiKey,
@@ -1051,13 +1021,9 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
           }>;
         };
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = /\[[\s\S]*\]/.exec(rawText);
-        if (match) {
-          return JSON.parse(match[0]) as ContentSet[];
-        }
-        console.warn(
-          "[generate] Gemini returned no JSON array; using fallback",
-        );
+        const sets = parseSets(rawText);
+        if (sets.length > 0) return sets;
+        console.warn("[generate] Gemini returned no usable sets; using fallback");
       } else {
         // Status only: never log the key or the response body.
         console.warn(
@@ -1077,6 +1043,7 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
     try {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${openaiKey}`,
@@ -1099,10 +1066,8 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
           choices?: Array<{ message?: { content?: string } }>;
         };
         const raw = json.choices?.[0]?.message?.content ?? "";
-        const match = /\[[\s\S]*\]/.exec(raw);
-        if (match) {
-          return JSON.parse(match[0]) as ContentSet[];
-        }
+        const sets = parseSets(raw);
+        if (sets.length > 0) return sets;
       }
     } catch {
       // Fall through
@@ -1112,70 +1077,84 @@ Respond ONLY with a valid JSON array of ContentSet objects with this exact struc
   return null;
 }
 
-// Per-visitor limit from the Workers `ratelimits` binding (wrangler.jsonc).
-async function enforceRateLimit() {
-  const { env } = await import("cloudflare:workers");
-  const limiter = (env as { GENERATE_LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> } })
-    .GENERATE_LIMIT;
-  if (!limiter) return;
-  const key = getRequestHeader("cf-connecting-ip") ?? "local";
-  if (!(await limiter.limit({ key })).success) {
+// ─── Limits on live AI requests ───
+
+interface LimitBindings {
+  GENERATE_LIMIT?: {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  };
+  DAILY_LIMIT?: {
+    idFromName(name: string): unknown;
+    get(id: unknown): { take(visitor: string): Promise<boolean> };
+  };
+}
+
+/** One IPv6 customer owns a whole /64 network, so count that as one visitor. */
+export function visitorKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.split("::").map((p) => (p ? p.split(":") : []));
+  const groups = tail
+    ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail]
+    : head;
+  return groups
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(":");
+}
+
+/** Throws at the per-minute limit. False means: use the examples instead. */
+async function mayCallAi(): Promise<boolean> {
+  const { env } = (await import("cloudflare:workers")) as unknown as {
+    env: LimitBindings;
+  };
+  const { geminiKey, openaiKey } = resolveServerLlmKeys();
+  // Without both limits in place, never spend the AI quota.
+  if (!env.GENERATE_LIMIT || !env.DAILY_LIMIT) return false;
+
+  const visitor = visitorKey(getRequestHeader("cf-connecting-ip") ?? "local");
+  if (!(await env.GENERATE_LIMIT.limit({ key: visitor })).success) {
     throw new Error("Too many requests. Please wait a minute and try again.");
+  }
+  if (!geminiKey && !openaiKey) return false;
+
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const counter = env.DAILY_LIMIT.get(env.DAILY_LIMIT.idFromName(today));
+    return await counter.take(visitor);
+  } catch {
+    console.warn("[generate] Daily limit unavailable; using fallback");
+    return false;
   }
 }
 
-// ─── The server function — called by the dashboard frontend ───
+// ─── Request handling, called by the server function ───
 
-export const generateContent = createServerFn({ method: "POST" })
-  .validator((input: any) => {
-    const data: GenerateRequest = (
-      input && typeof input === "object" && "data" in input ? input.data : input
-    ) as GenerateRequest;
-    if (
-      !data ||
-      typeof data.niche !== "string" ||
-      data.niche.trim().length === 0
-    ) {
-      throw new Error("'niche' is required and must be a non-empty string");
-    }
-    if (
-      data.niche.length > 100 ||
-      String(data.audience ?? "").length > 200 ||
-      String(data.tone ?? "").length > 40
-    ) {
-      throw new Error("Input is too long");
-    }
-    return {
-      niche: data.niche.trim(),
-      audience: data.audience?.trim() || "",
-      tone: data.tone?.trim() || "educational",
-      count: Math.min(data.count ?? 2, 5),
-    };
-  })
-  .handler(async ({ data }) => {
-    await enforceRateLimit();
+export function validateRequest(input: unknown) {
+  const raw = (
+    input && typeof input === "object" && "data" in input ? input.data : input
+  ) as Record<string, unknown> | null | undefined;
+  const text = (value: unknown) =>
+    typeof value === "string" ? value.trim() : "";
 
-    // 1. Attempt live LLM if credentials are provided in environment
-    const liveResults = await tryLiveLLM(data);
-    if (liveResults && liveResults.length > 0) {
-      return {
-        success: true,
-        data: liveResults.slice(0, data.count),
-        provider: "live",
-      } satisfies GenerateResponse;
-    }
+  const niche = text(raw?.niche);
+  const audience = text(raw?.audience);
+  const tone = text(raw?.tone) || "educational";
+  if (!niche) {
+    throw new Error("'niche' is required and must be a non-empty string");
+  }
+  if (niche.length > 100 || audience.length > 200 || tone.length > 40) {
+    throw new Error("Input is too long");
+  }
+  return { niche, audience, tone, count: raw?.count === 1 ? 1 : 2 };
+}
 
-    // 2. Deterministic showcase fallback (simulates realistic generation latency)
-    await new Promise((r) => setTimeout(r, 650));
-    const key = findContentKey(data.niche);
-    const library = key
-      ? contentLibraries[key](data)
-      : generateDynamicNicheSets(data);
-
-    return {
-      success: true,
-      data: library.slice(0, data.count),
-      provider: "showcase-engine",
-      error: undefined,
-    } satisfies GenerateResponse;
-  });
+export async function generateSets(
+  data: ReturnType<typeof validateRequest>,
+): Promise<GenerateResponse> {
+  const live = (await mayCallAi()) ? await tryLiveLLM(data) : null;
+  return {
+    success: true,
+    data: (live ?? exampleSets(data)).slice(0, data.count),
+    provider: live ? "live" : "showcase-engine",
+  };
+}
