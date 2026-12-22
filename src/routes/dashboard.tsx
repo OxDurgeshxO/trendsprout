@@ -29,7 +29,10 @@ function Dashboard() {
     // Restore previous generation history if available
     try {
       const savedNiche = localStorage.getItem(SAVED_NICHE_KEY);
-      if (savedNiche) setNiche(savedNiche);
+      if (savedNiche) {
+        setNiche(savedNiche);
+        setResultNiche(savedNiche);
+      }
 
       const savedResults = localStorage.getItem(SAVED_RESULTS_KEY);
       if (savedResults) {
@@ -56,6 +59,7 @@ function Dashboard() {
   // ─── Async state ───
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ContentSet[] | null>(null);
+  const [resultNiche, setResultNiche] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [providerTag, setProviderTag] = useState<string | null>(null);
 
@@ -63,7 +67,7 @@ function Dashboard() {
   const handleGenerate = useCallback(
     async (e?: React.FormEvent) => {
       if (e) e.preventDefault();
-      if (!niche.trim()) return;
+      if (loading || !niche.trim()) return;
 
       setLoading(true);
       setError(null);
@@ -83,6 +87,7 @@ function Dashboard() {
         }
 
         setResults(response.data);
+        setResultNiche(payload.niche);
         setProviderTag(response.provider ?? "showcase-engine");
 
         // Persist to local storage so page refresh retains work
@@ -109,7 +114,7 @@ function Dashboard() {
         setLoading(false);
       }
     },
-    [niche, audience, tone],
+    [loading, niche, audience, tone],
   );
 
   // ─── Clear / Reset History ───
@@ -128,11 +133,11 @@ function Dashboard() {
   const handleExportAllMarkdown = () => {
     if (!results || results.length === 0) return;
     const md = results
-      .map((s) => formatSetMarkdown(s, niche || "TikTok"))
+      .map((s) => formatSetMarkdown(s, resultNiche || "TikTok"))
       .join("\n\n---\n\n");
     downloadFile(
       md,
-      `trendsprout-${(niche || "content").toLowerCase().replace(/\s+/g, "-")}-scripts.md`,
+      `trendsprout-${(resultNiche || "content").toLowerCase().replace(/\s+/g, "-")}-scripts.md`,
     );
   };
 
@@ -189,7 +194,15 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+      <main className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+        <p role="status" className="sr-only">
+          {loading
+            ? "Generating content"
+            : results
+              ? `${results.length} content sets ready`
+              : ""}
+        </p>
+
         {/* Page heading */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
@@ -243,7 +256,7 @@ function Dashboard() {
                   onChange={(e) => setNiche(e.target.value)}
                   placeholder="e.g. Sustainable Fashion, Fitness, Tech"
                   className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  disabled={loading}
+                  readOnly={loading}
                 />
               </div>
               <div>
@@ -260,7 +273,7 @@ function Dashboard() {
                   onChange={(e) => setAudience(e.target.value)}
                   placeholder="e.g. Gen Z creators, working professionals"
                   className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  disabled={loading}
+                  readOnly={loading}
                 />
               </div>
               <div>
@@ -319,7 +332,8 @@ function Dashboard() {
               </div>
               <button
                 type="submit"
-                disabled={loading || !niche.trim()}
+                disabled={!niche.trim()}
+                aria-disabled={loading}
                 className="flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-7 py-3 font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 active:scale-95 sm:w-auto"
               >
                 {loading ? (
@@ -357,12 +371,12 @@ function Dashboard() {
 
         {/* Error state */}
         {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-700 shadow-sm">
+          <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-700 shadow-sm">
             <div className="flex items-start gap-3">
               <span className="mt-0.5 text-lg">⚠️</span>
               <div>
                 <p className="font-semibold">Generation error</p>
-                <p className="mt-1 text-xs text-red-600">{error}</p>
+                <p className="mt-1 text-xs text-red-700">{error}</p>
                 <button
                   onClick={() => handleGenerate()}
                   className="mt-2 text-xs font-semibold text-red-700 underline hover:text-red-800"
@@ -412,7 +426,7 @@ function Dashboard() {
           <div className="space-y-8">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Generated {results.length} Sets for &ldquo;{niche}&rdquo;
+                Generated {results.length} Sets for &ldquo;{resultNiche}&rdquo;
               </span>
               {providerTag && (
                 <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
@@ -435,7 +449,7 @@ function Dashboard() {
               <ContentSetCard
                 key={set.content_set_id}
                 set={set}
-                niche={niche}
+                niche={resultNiche}
               />
             ))}
 
@@ -460,7 +474,7 @@ function Dashboard() {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
@@ -474,10 +488,10 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
   const [downloaded, setDownloaded] = useState(false);
   const c = set.video_concept;
 
-  const copyText = (text: string, setCopiedFn: (val: boolean) => void) => {
+  const copyText = async (text: string, setCopiedFn: (val: boolean) => void) => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(text);
       } else {
         const textarea = document.createElement("textarea");
         textarea.value = text;
@@ -587,16 +601,16 @@ function ContentSetCard({ set, niche }: { set: ContentSet; niche: string }) {
 
             {/* Hook */}
             <div className="mb-3 rounded-xl bg-rose-50/80 p-3.5 border border-rose-100">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-600">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
                 Hook Strategy
               </p>
               <p className="mt-1 text-xs font-medium text-gray-800">
                 {c.hook.description}
               </p>
-              <p className="mt-1.5 text-xs text-rose-600 font-semibold">
+              <p className="mt-1.5 text-xs text-rose-700 font-semibold">
                 Overlay: &ldquo;{c.hook.text_overlay}&rdquo;
               </p>
-              <p className="mt-1 text-[11px] text-gray-500">
+              <p className="mt-1 text-[11px] text-gray-600">
                 Audio start: &ldquo;{c.hook.first_3_words_audio}&rdquo;
               </p>
             </div>

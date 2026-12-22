@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const cf = vi.hoisted(() => ({
+  setStatus: vi.fn(),
   env: {} as Record<string, unknown>,
   ip: "203.0.113.7",
 }));
@@ -12,6 +13,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 vi.mock("@tanstack/react-start/server", () => ({
   getRequestHeader: () => cf.ip,
+  setResponseStatus: cf.setStatus,
 }));
 
 import { isContentSet } from "../content-set";
@@ -79,6 +81,7 @@ describe("limits", () => {
   it("refuses when the per-minute limit is reached", async () => {
     minuteOk = false;
     await expect(ask("Chess")).rejects.toThrow("Too many requests");
+    expect(cf.setStatus).toHaveBeenCalledWith(429);
   });
 
   it.each([

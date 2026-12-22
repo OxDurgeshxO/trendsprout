@@ -35,7 +35,7 @@ export const Route = createRootRoute({
           "Type a niche and get a matching TikTok video concept, caption and hashtag set. A free portfolio demo that uses Google Gemini.",
       },
       // Twitter Card
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "twitter:title",
         content: "TrendSprout — AI-Powered TikTok Content Creation",
@@ -53,7 +53,7 @@ export const Route = createRootRoute({
     ],
   }),
   notFoundComponent: () => (
-    <div className="flex min-h-dvh items-center justify-center">
+    <main className="flex min-h-dvh items-center justify-center">
       <div className="text-center">
         <h1 className="text-4xl font-bold">404</h1>
         <p className="mt-2 text-gray-600">Page not found</p>
@@ -64,7 +64,7 @@ export const Route = createRootRoute({
           Go home
         </a>
       </div>
-    </div>
+    </main>
   ),
   component: RootComponent,
 });

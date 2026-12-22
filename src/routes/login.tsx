@@ -25,7 +25,7 @@ function LoginPage() {
           </span>
         </Link>
       </nav>
-      <div className="flex flex-1 items-center justify-center px-6 py-12">
+      <main className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm rounded-2xl border border-gray-200/80 bg-white p-8 shadow-xl shadow-slate-200/50 backdrop-blur-sm">
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">
             Welcome back
@@ -45,7 +45,7 @@ function LoginPage() {
             This is a demo, so there are no accounts or passwords. Results are saved in this browser. What you type is sent to Google Gemini to generate them.
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

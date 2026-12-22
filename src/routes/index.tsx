@@ -41,6 +41,7 @@ function Home() {
         </div>
       </header>
 
+      <main>
       {/* Hero */}
       <section className="relative overflow-hidden px-5 pb-20 pt-16 sm:pt-24">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-50 via-white to-white" />
@@ -192,6 +193,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white px-5 py-10">
