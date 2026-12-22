@@ -11,7 +11,7 @@ function Home() {
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-lg font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-lg font-bold text-white">
               S
             </span>
             <span className="text-lg font-bold tracking-tight text-gray-900">
@@ -31,16 +31,10 @@ function Home() {
             >
               How it works
             </a>
-            <a
-              href="#pricing"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900"
-            >
-              Pricing
-            </a>
           </nav>
           <Link
             to="/dashboard"
-            className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md active:scale-95"
+            className="rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 hover:shadow-md active:scale-95"
           >
             Open Studio
           </Link>
@@ -57,20 +51,19 @@ function Home() {
           </div>
           <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl md:text-6xl lg:text-7xl">
             Never stare at a blank{" "}
-            <span className="bg-gradient-to-r from-emerald-500 to-emerald-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-emerald-600 to-emerald-700 bg-clip-text text-transparent">
               caption box
             </span>{" "}
             again.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-600 sm:text-xl">
-            TrendSprout generates high-engagement captions, video concepts, and
-            optimized hashtag sets tailored to your specific niche — so you can
-            post consistently and grow faster.
+            Type your niche and get a matching video concept, caption and hashtag
+            set. TrendSprout is a free portfolio demo that uses Google Gemini.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link
               to="/dashboard"
-              className="inline-flex w-full items-center justify-center rounded-full bg-emerald-500 px-8 py-3.5 text-base font-semibold text-white shadow-lg transition-all hover:bg-emerald-600 hover:shadow-xl active:scale-95 sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-full bg-emerald-700 px-8 py-3.5 text-base font-semibold text-white shadow-lg transition-all hover:bg-emerald-800 hover:shadow-xl active:scale-95 sm:w-auto"
             >
               Launch Studio Demo
               <svg
@@ -94,23 +87,6 @@ function Home() {
               See how it works
             </a>
           </div>
-          {/* Social proof */}
-          <div className="mt-16 flex flex-col items-center gap-3">
-            <div className="flex -space-x-2">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-emerald-400 to-emerald-600 text-xs font-bold text-white shadow-sm"
-                >
-                  {["JD", "MK", "AL", "TR"][i - 1]}
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-gray-500">
-              <span className="font-semibold text-gray-900">500+</span> creators
-              already using TrendSprout
-            </p>
-          </div>
         </div>
       </section>
 
@@ -122,12 +98,12 @@ function Home() {
               Features
             </span>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Everything you need to{" "}
-              <span className="text-emerald-600">post with confidence</span>
+              Everything for{" "}
+              <span className="text-emerald-700">one TikTok post</span>
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-gray-600">
-              Stop guessing what works. TrendSprout uses AI trained on
-              high-performing TikTok content to give you an edge.
+              Each set keeps the video idea, caption and hashtags on the same
+              theme.
             </p>
           </div>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,13 +135,13 @@ function Home() {
               How it works
             </span>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Three taps to your next viral post
+              From niche to post ideas in three steps
             </h2>
           </div>
           <div className="grid gap-8 md:grid-cols-3">
             {steps.map((s, i) => (
               <div key={i} className="relative text-center">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-2xl font-bold text-white shadow-lg">
+                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-700 text-2xl font-bold text-white shadow-lg">
                   {i + 1}
                 </div>
                 {i < steps.length - 1 && (
@@ -183,83 +159,15 @@ function Home() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="px-5 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-16 text-center">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
-              Pricing
-            </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Simple, flat-rate pricing
-            </h2>
-          </div>
-          <div className="mx-auto max-w-sm">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-emerald-200 bg-white p-8 shadow-xl">
-              <div className="absolute right-0 top-0 rounded-bl-xl bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-white">
-                Best value
-              </div>
-              <div className="mb-2 text-sm font-semibold text-emerald-600">
-                TrendSprout Pro
-              </div>
-              <div className="mb-6">
-                <span className="text-5xl font-extrabold text-gray-900">
-                  $9
-                </span>
-                <span className="text-gray-500">/month</span>
-              </div>
-              <ul className="mb-8 space-y-3">
-                {[
-                  "Unlimited AI generations",
-                  "Niche-optimized captions",
-                  "Video concept ideas",
-                  "Hashtag sets (up to 30 tags)",
-                  "Trending topic suggestions",
-                ].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm text-gray-700"
-                  >
-                    <svg
-                      className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/dashboard"
-                className="flex w-full items-center justify-center rounded-full bg-emerald-500 px-6 py-3 font-semibold text-white shadow-md transition-all hover:bg-emerald-600 hover:shadow-lg active:scale-95"
-              >
-                Launch Studio Demo
-              </Link>
-              <p className="mt-3 text-center text-xs text-gray-400">
-                Interactive showcase • No credit card required
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
-      <section className="bg-gradient-to-br from-emerald-500 to-emerald-700 px-5 py-20 sm:py-28">
+      <section className="bg-gradient-to-br from-emerald-700 to-emerald-800 px-5 py-20 sm:py-28">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Ready to grow on TikTok?
+            Try it with your niche
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-lg text-emerald-100">
-            Join 500+ creators who never run out of content ideas. Start your
-            free trial today.
+            No account needed. If live AI is unavailable, you will see example
+            content instead.
           </p>
           <div className="mt-10">
             <Link
@@ -289,14 +197,14 @@ function Home() {
       <footer className="border-t border-gray-100 bg-white px-5 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-500 text-xs font-bold text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white">
               S
             </span>
             <span className="text-sm font-semibold text-gray-900">
               TrendSprout
             </span>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             &copy; {new Date().getFullYear()} TrendSprout. All rights reserved.
           </p>
         </div>
@@ -310,37 +218,37 @@ const features = [
     icon: "✍️",
     title: "Smart Captions",
     description:
-      "Generate scroll-stopping captions written for your niche and audience. Hook viewers in the first 2 seconds.",
+      "Captions written for your niche, audience and tone, with an opening hook and a call to action.",
   },
   {
     icon: "🎬",
     title: "Video Concepts",
     description:
-      "Get fresh video ideas, hooks, and structures matched to trending formats in your niche — never run out of content.",
+      "A hook, on-screen text and a timed scene breakdown for each idea.",
   },
   {
     icon: "#️⃣",
     title: "Hashtag Sets",
     description:
-      "Receive optimized hashtag clusters that balance reach and relevance. Mix of viral, niche, and trending tags.",
+      "Hashtags grouped into broad, mid-size and niche tiers.",
   },
   {
     icon: "🎯",
     title: "Niche Targeting",
     description:
-      "Tell us your niche once. Every generation is tailored to your specific audience — beauty, fitness, tech, travel, and more.",
+      "Type any niche, or start from a preset such as fashion, fitness, gaming, travel, food or tech.",
   },
   {
     icon: "⚡",
-    title: "Post Faster",
+    title: "Copy in One Click",
     description:
-      "Go from idea to publish in minutes instead of hours. Built for creators who want to post daily without burnout.",
+      "Copy a caption or a full set of hashtags straight to your clipboard.",
   },
   {
-    icon: "📈",
-    title: "Trend Aligned",
+    icon: "📥",
+    title: "Export Scripts",
     description:
-      "Our AI is trained on high-performing TikTok content patterns. Get suggestions that match what's working right now.",
+      "Download your sets as a Markdown file. Your latest results stay in this browser.",
   },
 ];
 
@@ -356,8 +264,8 @@ const steps = [
       "Get a complete content set: a catchy caption, a video concept with hook, and a curated list of hashtags.",
   },
   {
-    title: "Post and grow",
+    title: "Edit and post",
     description:
-      "Use the content as-is or remix it. Post consistently and watch your engagement grow. Regenerate anytime.",
+      "Treat it as a first draft: change it to sound like you, or generate again.",
   },
 ];
