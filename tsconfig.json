@@ -29,5 +29,5 @@
     "allowJs": true,
     "forceConsistentCasingInFileNames": true
   },
-  "exclude": ["serve.ts", "dist", "node_modules"]
+  "exclude": ["dist", "node_modules"]
 }

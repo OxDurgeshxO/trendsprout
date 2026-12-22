@@ -1,7 +1,4 @@
-// Session storage, Supabase email sign-in, and the password-free demo workspace.
-// Without Supabase, email sign-in refuses; it never accepts an unchecked password.
-
-import { getSupabaseClient } from "./database";
+// The demo session: a display name kept in this browser. There are no accounts.
 
 export interface Session {
   user: {
@@ -72,83 +69,4 @@ export function createDemoSession(
   };
   setSession(session);
   return session;
-}
-
-export function requireAuth(): Session {
-  const session = getSession();
-  if (!session) {
-    throw new Error("Not authenticated");
-  }
-  return session;
-}
-
-export async function signInWithEmail(email: string, password: string): Promise<Session> {
-  const client = getSupabaseClient();
-  if (!client) {
-    throw new Error("Email sign-in is not set up");
-  }
-
-  const { data, error } = await client.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error || !data.user) {
-    throw new Error(error?.message || "Authentication failed");
-  }
-
-  const session: Session = {
-    user: {
-      id: data.user.id,
-      email: data.user.email || email,
-      name: data.user.user_metadata?.name || email.split("@")[0],
-    },
-  };
-  setSession(session);
-  return session;
-}
-
-export async function signUpWithEmail(
-  email: string,
-  password: string,
-  name: string
-): Promise<Session> {
-  const client = getSupabaseClient();
-  if (!client) {
-    throw new Error("Email sign-up is not set up");
-  }
-
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { name },
-    },
-  });
-
-  if (error || !data.user) {
-    throw new Error(error?.message || "Sign up failed");
-  }
-
-  const session: Session = {
-    user: {
-      id: data.user.id,
-      email: data.user.email || email,
-      name,
-    },
-  };
-  setSession(session);
-  return session;
-}
-
-export async function signOut(): Promise<void> {
-  const client = getSupabaseClient();
-  if (client) {
-    try {
-      await client.auth.signOut();
-    } catch (e) {
-      console.warn("Supabase signOut warning:", e);
-    }
-  }
-  clearSession();
 }
