@@ -1,5 +1,5 @@
-// Supabase Authentication with Resilient Local Fallback
-// Provides user authentication, session persistence, and seamless demo mode.
+// Session storage, Supabase email sign-in, and the password-free demo workspace.
+// Without Supabase, email sign-in refuses; it never accepts an unchecked password.
 
 import { getSupabaseClient } from "./database";
 
@@ -85,9 +85,7 @@ export function requireAuth(): Session {
 export async function signInWithEmail(email: string, password: string): Promise<Session> {
   const client = getSupabaseClient();
   if (!client) {
-    // Offline / Demo fallback
-    const session = createDemoSession(email.split("@")[0], email);
-    return session;
+    throw new Error("Email sign-in is not set up");
   }
 
   const { data, error } = await client.auth.signInWithPassword({
@@ -117,8 +115,7 @@ export async function signUpWithEmail(
 ): Promise<Session> {
   const client = getSupabaseClient();
   if (!client) {
-    const session = createDemoSession(name, email);
-    return session;
+    throw new Error("Email sign-up is not set up");
   }
 
   const { data, error } = await client.auth.signUp({
