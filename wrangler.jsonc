@@ -3,11 +3,16 @@
   "name": "trendsprout",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
   "observability": { "enabled": true },
   "ratelimits": [
     { "name": "GENERATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
-  ]
+  ],
+  // Counts live AI requests per day. The limits are in src/lib/daily-limit.ts.
+  "durable_objects": {
+    "bindings": [{ "name": "DAILY_LIMIT", "class_name": "DailyLimit" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyLimit"] }]
   // Secrets are not stored here. Set them on the Worker:
   //   npx wrangler secret put GEMINI_API_KEY
 }
